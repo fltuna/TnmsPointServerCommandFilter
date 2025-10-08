@@ -1,0 +1,6 @@
+{
+    "Plugin.Prefix": "{gold}[CMD FILTER]{white}",
+    "Config.Reload.Start": "Start reloading config...",
+    "Config.Reload.Success": "Config reloaded {lime}successfully{default}",
+    "Config.Reload.Failure": "{red}Something went wrong while reloading config: {0}"
+}

@@ -1,0 +1,6 @@
+{
+    "Plugin.Prefix": "{gold}[CMD FILTER]{white}",
+    "Config.Reload.Start": "コンフィグのリロードを開始します...",
+    "Config.Reload.Success": "コンフィグのロードに {lime}成功{default} しました",
+    "Config.Reload.Failure": "{red}コンフィグのロード中にエラーが発生しました: {0}"
+}
