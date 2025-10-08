@@ -1,12 +1,9 @@
 ﻿{
     "allowed":
     [
-        "sv_standable_normal",
-        "sv_airaccelerate"
+        "sv_standable_normal"
     ],
     "blocked":
     [
-        "sv_accelerate",
-        "sv_friction"
     ]
 }
