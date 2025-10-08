@@ -52,7 +52,6 @@ public class ConfigParser(string configFilePath)
         var blockedCommands = configData["blocked"].ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var mapName = Path.GetFileNameWithoutExtension(configFilePath);
-        Console.WriteLine($"map: {mapName} allowed: {string.Join(", ", allowedCommands)} blocked: {string.Join(", ", blockedCommands)}");
         return new FilterConfig(mapName, allowedCommands, blockedCommands);
     }
 }
