@@ -91,7 +91,6 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider) :
                 return EHookAction.Ignored;
         
             conVar.Flags &= ~ConVarFlags.Cheat;
-            Console.WriteLine(mapCommand[1]);
             conVar.SetString(mapCommand[1]);
             conVar.Flags |= ConVarFlags.Cheat;
             return EHookAction.Ignored;
