@@ -18,6 +18,11 @@ if /I "%1"=="linux" (
     exit /b 1
 )
 
+set OVERRIDE_CUSTOMS=0
+if /I "%2"=="--override-custom-files" (
+    set OVERRIDE_CUSTOMS=1
+)
+
 title Building TNMS Projects for %PLATFORM_NAME%
 rd ".build/gamedata" /S /Q
 rd ".build/modules" /S /Q
@@ -221,6 +226,16 @@ if "%MOD_SHARP_DIR%"=="" (
     echo Copying main projects to ModSharp...
     for %%P in (%PROJECTS%) do (
         if exist ".build\modules\%%P\" (
+        
+            if %OVERRIDE_CUSTOMS% EQU 0 (
+                echo Removing existing custom directories for %%P in ModSharp...
+                for %%C in (%CUSTOM_DIRS%) do (
+                    if exist ".build\modules\%%P\%%C\" (
+                        rd ".build\modules\%%P\%%C\" /S /Q
+                    )
+                )
+            )
+            
             echo Copying %%P to ModSharp modules directory...
             xcopy ".build\modules\%%P\*" "%MOD_SHARP_DIR%\modules\%%P\" /E /I /Y
         )
