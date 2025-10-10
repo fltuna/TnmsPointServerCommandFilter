@@ -17,7 +17,7 @@ public sealed class TnmsPointServerCommandFilter(
 {
     public override string DisplayName => "TnmsPointServerCommandFilter";
     public override string DisplayAuthor => "faketuna";
-    public override string BaseCfgDirectoryPath => Path.Combine(ModuleDirectory, "maps");
+    public override string BaseCfgDirectoryPath => Path.Combine(ModuleDirectory);
     public override string ConVarConfigPath => "";
     public override string PluginPrefix => "Plugin.Prefix";
     public override bool UseTranslationKeyInPluginPrefix => true;

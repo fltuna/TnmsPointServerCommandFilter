@@ -173,9 +173,14 @@ for %%P in (%PROJECTS%) do (
         for %%C in (!CUSTOM_DIRS!) do (
             if exist "%%C\" (
                 echo Copying %%C files for %%P...
-                echo .build\modules\%%P\%%C\
                 xcopy "%%C\*" ".build\modules\%%P\%%C\" /E /I /Y
             )
+        )
+        
+        REM Copy global.json file
+        if exist "global.json" (
+            echo Copying global.json for %%P...
+            xcopy "global.json" ".build\modules\%%P\" /I /Y
         )
         
         
@@ -222,6 +227,10 @@ if "%MOD_SHARP_DIR%"=="" (
                 for %%C in (%CUSTOM_DIRS%) do (
                     if exist ".build\modules\%%P\%%C\" (
                         rd ".build\modules\%%P\%%C\" /S /Q
+                    )
+                    
+                    if exist ".build\modules\%%P\global.json" (
+                        del ".build\modules\%%P\global.json" /Q
                     )
                 )
             )

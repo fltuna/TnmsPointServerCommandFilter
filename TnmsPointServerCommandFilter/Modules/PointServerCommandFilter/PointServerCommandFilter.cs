@@ -98,19 +98,15 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider) :
                     else if (conVal > clampConfig.Max)
                         conVal = clampConfig.Max;
                     
+                    Logger.LogInformation("Clamped command {CommandName} value to {Value} ({min} - {max})", cmdName, conVal, clampConfig.Min, clampConfig.Max);
                     SetConVarByCorrespondType(conVar, conVal.ToString(CultureInfo.InvariantCulture));
+                    return EHookAction.SkipCallReturnOverride;
                 }
-                else
-                {
-                    Logger.LogError("Failed to parse clamped value for command {CommandName}: {Value}", cmdName, mapCommand[1]);
-                    return EHookAction.Ignored;
-                }
-            }
-            else
-            {
-                SetConVarByCorrespondType(conVar, mapCommand[1]);
+                Logger.LogError("Failed to parse clamped value for command {CommandName}: {Value}", cmdName, mapCommand[1]);
+                return EHookAction.Ignored;
             }
             
+            SetConVarByCorrespondType(conVar, mapCommand[1]);
             return EHookAction.SkipCallReturnOverride;
         }
         
