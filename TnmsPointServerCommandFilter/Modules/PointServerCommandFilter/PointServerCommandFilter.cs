@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Sharp.Shared.Enums;
 using Sharp.Shared.GameEntities;
 using Sharp.Shared.Listeners;
@@ -87,13 +89,29 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider) :
 
         if (conVar != null)
         {
-            if (!conVar.Flags.HasFlag(ConVarFlags.Cheat))
-                return EHookAction.Ignored;
-        
-            conVar.Flags &= ~ConVarFlags.Cheat;
-            conVar.SetString(mapCommand[1]);
-            conVar.Flags |= ConVarFlags.Cheat;
-            return EHookAction.Ignored;
+            if (_currentMapConfig.ClampedCommands.TryGetValue(cmdName, out var clampConfig))
+            {
+                if (double.TryParse(mapCommand[1], out var conVal))
+                {
+                    if (conVal < clampConfig.Min)
+                        conVal = clampConfig.Min;
+                    else if (conVal > clampConfig.Max)
+                        conVal = clampConfig.Max;
+                    
+                    SetConVarByCorrespondType(conVar, conVal.ToString(CultureInfo.InvariantCulture));
+                }
+                else
+                {
+                    Logger.LogError("Failed to parse clamped value for command {CommandName}: {Value}", cmdName, mapCommand[1]);
+                    return EHookAction.Ignored;
+                }
+            }
+            else
+            {
+                SetConVarByCorrespondType(conVar, mapCommand[1]);
+            }
+            
+            return EHookAction.SkipCallReturnOverride;
         }
         
         // HACK: The actual good way is removing command's ConVarFlags.Cheat flag temporarily, but I'm not sure how to do that.
@@ -105,6 +123,16 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider) :
     
     private void SetConVarByCorrespondType(IConVar conVar, string value)
     {
+        if (conVar.Flags.HasFlag(ConVarFlags.Cheat))
+        {
+            conVar.Flags &= ~ConVarFlags.Cheat;
+            conVar.SetString(value);
+            conVar.Flags |= ConVarFlags.Cheat;
+        }
+        else
+        {
+            conVar.SetString(value);
+        }
     }
     
     // MapStart

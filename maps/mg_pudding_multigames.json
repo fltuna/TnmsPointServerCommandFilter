@@ -1,9 +1,17 @@
 ﻿{
-    "allowed":
+    "Allowed":
     [
         "sv_standable_normal"
     ],
-    "blocked":
+    "Blocked":
     [
-    ]
+    ],
+    "Clamped":
+    {
+        "sv_standable_normal":
+        {
+            "Min": 0.3,
+            "Max": 1.0
+        }
+    }
 }

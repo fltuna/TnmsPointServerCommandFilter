@@ -2,56 +2,48 @@
 
 namespace TnmsPointServerCommandFilter;
 
-
-public class ConfigParser(string configFilePath)
+public class ConfigParser
 {
     public static Dictionary<string, FilterConfig> LoadAllMapConfigurations(string mapsDirectory)
     {
-        var mapMessageMappings = new Dictionary<string, FilterConfig>();
-        
+        var mapConfigs = new Dictionary<string, FilterConfig>();
         if (!Directory.Exists(mapsDirectory))
-        {
-            return mapMessageMappings;
-        }
+            return mapConfigs;
 
         var jsonFiles = Directory.GetFiles(mapsDirectory, "*.json");
-        
         foreach (var jsonFile in jsonFiles)
         {
             try
             {
-                var parser = new ConfigParser(jsonFile);
-                var mapping = parser.Parse();
-                mapMessageMappings[mapping.MapName] = mapping;
+                var config = LoadMapConfig(jsonFile);
+                var mapName = Path.GetFileNameWithoutExtension(jsonFile);
+                mapConfigs[mapName] = config;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                // Ignore invalid files
+                Console.WriteLine($"Failed to parse config file: {jsonFile}\n{e.Message}");
             }
         }
-        
-        return mapMessageMappings;
+        return mapConfigs;
     }
 
-    private FilterConfig Parse()
+    private class FilterConfigDto
+    {
+        public List<string>? Allowed { get; set; }
+        public List<string>? Blocked { get; set; }
+        public Dictionary<string, ClampConfig>? Clamped { get; set; }
+    }
+
+    public static FilterConfig LoadMapConfig(string configFilePath)
     {
         if (!File.Exists(configFilePath))
-        {
             throw new FileNotFoundException($"Configuration file not found: {configFilePath}");
-        }
 
         var jsonContent = File.ReadAllText(configFilePath);
-        var configData = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(jsonContent);
-        
-        if (configData == null)
-        {
-            throw new InvalidOperationException("Failed to parse configuration file");
-        }
-        
-        var allowedCommands = configData["allowed"].ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var blockedCommands = configData["blocked"].ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        var mapName = Path.GetFileNameWithoutExtension(configFilePath);
-        return new FilterConfig(mapName, allowedCommands, blockedCommands);
+        var dto = JsonSerializer.Deserialize<FilterConfigDto>(jsonContent) ?? throw new InvalidOperationException("Failed to parse configuration file");
+        var allowed = (dto.Allowed ?? new List<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var blocked = (dto.Blocked ?? new List<string>()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var clamped = dto.Clamped ?? new Dictionary<string, ClampConfig>(StringComparer.OrdinalIgnoreCase);
+        return new FilterConfig(allowed, blocked, clamped);
     }
 }
