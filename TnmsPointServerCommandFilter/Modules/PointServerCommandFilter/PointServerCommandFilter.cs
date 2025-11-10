@@ -10,7 +10,7 @@ using TnmsPluginFoundation.Models.Plugin;
 
 namespace TnmsPointServerCommandFilter.Modules.PointServerCommandFilter;
 
-public sealed class PointServerCommandFilter(IServiceProvider serviceProvider) : PluginModuleBase(serviceProvider), IEntityListener, IGameListener, ICmdFilterService
+public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, bool hotReload) : PluginModuleBase(serviceProvider,hotReload), IEntityListener, IGameListener, ICmdFilterService
 {
     public override string PluginModuleName => "PointServerCommandFilter";
     public override string ModuleChatPrefix => "";
