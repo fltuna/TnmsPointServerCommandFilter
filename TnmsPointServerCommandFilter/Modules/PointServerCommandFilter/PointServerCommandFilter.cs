@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Sharp.Shared.Enums;
 using Sharp.Shared.GameEntities;
+using Sharp.Shared.HookParams;
 using Sharp.Shared.Listeners;
 using Sharp.Shared.Objects;
 using Sharp.Shared.Types;
@@ -10,7 +11,7 @@ using TnmsPluginFoundation.Models.Plugin;
 
 namespace TnmsPointServerCommandFilter.Modules.PointServerCommandFilter;
 
-public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, bool hotReload) : PluginModuleBase(serviceProvider,hotReload), IEntityListener, IGameListener, ICmdFilterService
+public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, bool hotReload) : PluginModuleBase(serviceProvider,hotReload), IGameListener, ICmdFilterService
 {
     public override string PluginModuleName => "PointServerCommandFilter";
     public override string ModuleChatPrefix => "";
@@ -25,9 +26,8 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, b
 
     protected override void OnInitialize()
     {
-        SharedSystem.GetEntityManager().HookEntityInput("point_servercommand", "Command");
-        SharedSystem.GetEntityManager().InstallEntityListener(this);
         SharedSystem.GetModSharp().InstallGameListener(this);
+        SharedSystem.GetHookManager().PointServerCommand.InstallHookPre(PointServerCommandHookPre);
         _mapConfigs.Clear();
         ReloadCfg();
     }
@@ -44,8 +44,8 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, b
 
     protected override void OnUnloadModule()
     {
-        SharedSystem.GetEntityManager().RemoveEntityListener(this);
         SharedSystem.GetModSharp().RemoveGameListener(this);
+        SharedSystem.GetHookManager().PointServerCommand.RemoveHookPre(PointServerCommandHookPre);
     }
 
     public void ReloadCfg()
@@ -65,25 +65,26 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, b
     public int ListenerVersion => 1;
     public int ListenerPriority => 0;
 
-    public EHookAction OnEntityAcceptInput(IBaseEntity entity, string input, in EntityVariant value, IBaseEntity? activator,
-        IBaseEntity? caller)
+    private HookReturnValue<EmptyHookReturn> PointServerCommandHookPre(IPointServerCommandHookParams @params,
+        HookReturnValue<EmptyHookReturn> ret)
     {
         if (_currentMapConfig == null)
-            return EHookAction.Ignored;
+            return new HookReturnValue<EmptyHookReturn>(EHookAction.Ignored);
         
-        var raw = value.AsString;
+        
+        var raw = @params.Command;
         var mapCommand = raw.Replace("\"", "").Split(' ', 2);
             
         if (mapCommand.Length < 1)
-            return EHookAction.Ignored;
+            return new HookReturnValue<EmptyHookReturn>(EHookAction.Ignored);
 
         var cmdName = mapCommand[0];
 
         if (_currentMapConfig.BlockedCommands.Contains(cmdName))
-            return EHookAction.SkipCallReturnOverride;
+            return new HookReturnValue<EmptyHookReturn>(EHookAction.SkipCallReturnOverride);
         
         if (!_currentMapConfig.AllowedCommands.Contains(cmdName))
-            return EHookAction.Ignored;
+            return new HookReturnValue<EmptyHookReturn>(EHookAction.Ignored);
         
         IConVar? conVar = SharedSystem.GetConVarManager().FindConVar(cmdName);
 
@@ -99,38 +100,25 @@ public sealed class PointServerCommandFilter(IServiceProvider serviceProvider, b
                         conVal = clampConfig.Max;
                     
                     Logger.LogInformation("Clamped command {CommandName} value to {Value} ({min} - {max})", cmdName, conVal, clampConfig.Min, clampConfig.Max);
-                    SetConVarByCorrespondType(conVar, conVal.ToString(CultureInfo.InvariantCulture));
-                    return EHookAction.SkipCallReturnOverride;
+                    conVar.SetString(conVal.ToString(CultureInfo.InvariantCulture));
+                    return new HookReturnValue<EmptyHookReturn>(EHookAction.SkipCallReturnOverride);
                 }
                 Logger.LogError("Failed to parse clamped value for command {CommandName}: {Value}", cmdName, mapCommand[1]);
-                return EHookAction.Ignored;
+                return new HookReturnValue<EmptyHookReturn>(EHookAction.Ignored);
             }
             
-            SetConVarByCorrespondType(conVar, mapCommand[1]);
-            return EHookAction.SkipCallReturnOverride;
+            
+            conVar.SetString(mapCommand[1]);
+            return new HookReturnValue<EmptyHookReturn>(EHookAction.SkipCallReturnOverride);
         }
         
         // HACK: The actual good way is removing command's ConVarFlags.Cheat flag temporarily, but I'm not sure how to do that.
         _svCheats?.Set(1);
         SharedSystem.GetModSharp().ServerCommand(raw);
         _svCheats?.Set(0);
-        return EHookAction.SkipCallReturnOverride;
+        return new HookReturnValue<EmptyHookReturn>(EHookAction.SkipCallReturnOverride);
     }
-    
-    private void SetConVarByCorrespondType(IConVar conVar, string value)
-    {
-        if (conVar.Flags.HasFlag(ConVarFlags.Cheat))
-        {
-            conVar.Flags &= ~ConVarFlags.Cheat;
-            conVar.SetString(value);
-            conVar.Flags |= ConVarFlags.Cheat;
-        }
-        else
-        {
-            conVar.SetString(value);
-        }
-    }
-    
+
     // MapStart
     public void OnGameActivate()
     {
