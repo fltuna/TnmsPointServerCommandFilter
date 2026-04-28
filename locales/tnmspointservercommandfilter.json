@@ -1,0 +1,18 @@
+{
+    "Plugin.Prefix": {
+        "en-us": "{GOLD}[CMD FILTER]{WHITE}",
+        "ja-jp": "{GOLD}[CMD FILTER]{WHITE}"
+    },
+    "Config.Reload.Start": {
+        "en-us": "Start reloading config...",
+        "ja-jp": "コンフィグのリロードを開始します..."
+    },
+    "Config.Reload.Success": {
+        "en-us": "Config reloaded {LIME}successfully{DEFAULT}",
+        "ja-jp": "コンフィグのロードに {LIME}成功{DEFAULT} しました"
+    },
+    "Config.Reload.Failure": {
+        "en-us": "{RED}Something went wrong while reloading config: {0}",
+        "ja-jp": "{RED}コンフィグのロード中にエラーが発生しました: {0}"
+    }
+}

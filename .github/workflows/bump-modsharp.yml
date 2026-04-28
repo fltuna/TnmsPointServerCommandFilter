@@ -1,0 +1,40 @@
+name: Bump ModSharp
+
+on:
+  schedule:
+    - cron: '0 15 * * *'  # 00:00 JST
+  workflow_dispatch:
+
+jobs:
+  bump-shared:
+    uses: possession-community/modsharp-publish-action/.github/workflows/bump-nuget.yml@v1
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      package-id: ModSharp.Sharp.Shared
+      csproj-paths: |
+        TnmsPointServerCommandFilter/TnmsPointServerCommandFilter.csproj
+      pr-labels: dependencies
+
+  bump-localizermanager:
+    uses: possession-community/modsharp-publish-action/.github/workflows/bump-nuget.yml@v1
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      package-id: ModSharp.Sharp.Modules.LocalizerManager.Shared
+      csproj-paths: |
+        TnmsPointServerCommandFilter/TnmsPointServerCommandFilter.csproj
+      pr-labels: dependencies
+
+  bump-foundation:
+    uses: possession-community/modsharp-publish-action/.github/workflows/bump-nuget.yml@v1
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      package-id: TnmsPluginFoundation
+      csproj-paths: |
+        TnmsPointServerCommandFilter/TnmsPointServerCommandFilter.csproj
+      pr-labels: dependencies

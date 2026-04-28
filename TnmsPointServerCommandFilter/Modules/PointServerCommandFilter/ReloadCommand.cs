@@ -18,7 +18,7 @@ public class ReloadCommand(IServiceProvider provider) : TnmsAbstractCommandBase(
 
     protected override void ExecuteCommand(IGameClient? client, StringCommand commandInfo, ValidatedArguments? validatedArguments)
     {
-        PrintMessageToServerOrPlayerChat(client, LocalizeWithPluginPrefix(client, "Config.Reload.Start"));
+        PrintMessageToServerOrPlayerChat(client, ((TnmsPointServerCommandFilter)Plugin).LocalizeWithPluginPrefix(client, "Config.Reload.Start"));
         try
         {
             var reload = ServiceProvider.GetRequiredService<ICmdFilterService>();
@@ -26,9 +26,9 @@ public class ReloadCommand(IServiceProvider provider) : TnmsAbstractCommandBase(
         }
         catch (Exception e)
         {
-            PrintMessageToServerOrPlayerChat(client, LocalizeWithPluginPrefix(client, "Config.Reload.Failure", e.Message));
+            PrintMessageToServerOrPlayerChat(client, ((TnmsPointServerCommandFilter)Plugin).LocalizeWithPluginPrefix(client, "Config.Reload.Failure", e.Message));
             return;
         }
-        PrintMessageToServerOrPlayerChat(client, LocalizeWithPluginPrefix(client, "Config.Reload.Success"));
+        PrintMessageToServerOrPlayerChat(client, ((TnmsPointServerCommandFilter)Plugin).LocalizeWithPluginPrefix(client, "Config.Reload.Success"));
     }
 }
